@@ -18,7 +18,7 @@ import (
 )
 
 // Exit codes, so a script can tell a mistyped command line from a command
-// that ran and failed. Only the first is worth retrying with different
+// that ran and failed. Only exitUsageError is worth retrying with different
 // arguments. 2 for a usage error is the shell convention, and what Python's
 // argparse uses too.
 const (
@@ -106,11 +106,8 @@ func Execute() error {
 func init() {
 	// Cobra can attach a "persistent" flag to rootCmd, which every subcommand
 	// then inherits and lists under "Global Flags" in its help. The root
-	// declares none, because a flag belongs only on the commands that read
-	// it. Help that advertises a flag a command ignores looks the same as
-	// help for one that works, so a user cannot tell them apart. Each
-	// command declares its own flags beside its definition instead, as
-	// configPathCmd does with --config.
+	// declares none. Each command declares its own flags beside its
+	// definition, as configPathCmd does with --config in config_command.go.
 
 	// TODO: Add subcommands here as we implement them
 	// Example:

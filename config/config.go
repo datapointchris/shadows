@@ -141,10 +141,10 @@ func EnsureShadowsDir() error {
 // If the path is empty, it uses the default config path.
 // If the config file doesn't exist, it returns a default config.
 //
-// If the file does exist, LoadConfig returns an error naming it. TOML parsing
-// is not written yet, and returning defaults here would run with values that
-// differ from what the user wrote, with nothing saying so. An error is the
-// honest answer until the parser exists.
+// LoadConfig parses no TOML, so if the file does exist it returns a nil
+// Config and an error naming the file. Returning defaults instead would run
+// every command on values the user did not write, and nothing would print
+// that the file was skipped.
 func LoadConfig(path string) (*Config, error) {
 	// If no path specified, use default
 	if path == "" {
@@ -167,7 +167,6 @@ func LoadConfig(path string) (*Config, error) {
 		return nil, fmt.Errorf("failed to check config file: %w", err)
 	}
 
-	// The file exists, but nothing can read it yet.
 	// %q quotes the path, so a path with spaces still reads as one value.
 	return nil, fmt.Errorf("config file %q exists, but reading config files is not implemented yet; remove it to run on the built-in defaults", path)
 }

@@ -108,9 +108,9 @@ type ShadowFile struct {
 
 // Config represents the global Shadows configuration.
 //
-// This is loaded from config.toml in the config directory, which
-// GetDefaultConfigDir resolves, and contains settings that apply across
-// all repositories.
+// Its file is config.toml in the directory GetDefaultConfigDir resolves, and
+// its settings apply across all repositories. LoadConfig parses no TOML, so a
+// Config only ever holds DefaultConfig's values.
 type Config struct {
 	// ShadowsDir is the root directory for all shadow data.
 	// Default: $XDG_DATA_HOME/shadows, or ~/.local/share/shadows

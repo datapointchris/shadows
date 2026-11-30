@@ -20,8 +20,6 @@ var configCmd = &cobra.Command{
 //
 // It exists so the path is never written into help text or docs, because the
 // path depends on XDG_CONFIG_HOME and the home directory of whoever runs it.
-// A command works it out on the machine that asks, so its answer is always
-// current there.
 var configPathCmd = &cobra.Command{
 	Use:   "path",
 	Short: "Print the path of the config file Shadows reads",

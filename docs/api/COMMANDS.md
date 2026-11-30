@@ -202,17 +202,17 @@ shadows remove tests/test_old_experiment.py
 
 **Confirmation:**
 
-Deleting a file cannot be undone from the work repo, so `--delete` asks first. On a
-terminal it names the file and waits for an answer, and anything but `y` leaves the file in
-place:
+Deleting a file cannot be undone from the work repo, so `--delete` must ask first. On a
+terminal it must name the file and wait for an answer, and anything but `y` must leave the
+file in place:
 
 ```text
 Delete tests/test_old.py from disk? [y/N]:
 ```
 
-When stdin is not a terminal, nothing can answer, so `--delete` without `--yes` deletes
-nothing. It exits `2` with an error naming `--yes`, rather than waiting on input that never
-comes. Without `--delete`, the file stays on disk and `remove` asks nothing.
+When stdin is not a terminal, nothing can answer, so `--delete` without `--yes` must delete
+nothing. It must exit `2` with an error naming `--yes`, rather than wait on input that never
+comes. Without `--delete`, the file must stay on disk and `remove` must ask nothing.
 
 **Examples:**
 
@@ -433,15 +433,15 @@ shadows restore tests/test_experiment.py --version HEAD~1
 
 `restore` overwrites the file in the work repo. Every version the shadow repo holds can be
 restored again, but changes made since the last sync exist nowhere else. So when the file
-has such changes, `restore` asks first. On a terminal it names the file and the ref, and
-anything but `y` leaves the file as it is:
+has such changes, `restore` must ask first. On a terminal it must name the file and the ref,
+and anything but `y` must leave the file as it is:
 
 ```text
 tests/test.py has changes not in the shadow repo. Overwrite it with HEAD~1? [y/N]:
 ```
 
-When stdin is not a terminal, `restore` without `--yes` overwrites nothing in that case. It
-exits `2` with an error naming `--yes`, rather than waiting on input that never comes.
+When stdin is not a terminal, `restore` without `--yes` must overwrite nothing in that case.
+It must exit `2` with an error naming `--yes`, rather than wait on input that never comes.
 
 **Examples:**
 

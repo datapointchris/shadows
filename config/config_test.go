@@ -49,10 +49,9 @@ func assertPath(t *testing.T, resolve func() (string, error), want string) {
 	}
 }
 
-// TestLoadConfig pins the two answers LoadConfig gives today: defaults when
-// no config file exists, and an error when one does, because the file cannot
-// be read yet and silently ignoring it would run with values the user did not
-// write.
+// TestLoadConfig pins LoadConfig's two answers: defaults when no config file
+// exists, and an error and a nil Config when one does. Why an existing file
+// is refused is on LoadConfig's doc comment.
 //
 // t.TempDir gives each test its own directory and removes it afterwards, so
 // the test never touches a real config file.
