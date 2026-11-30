@@ -27,7 +27,7 @@ var configPathCmd = &cobra.Command{
 	// Cobra prints the string as written, so the two-space indent and the
 	// column the descriptions line up in are typed here by hand.
 	Example: `  shadows config path                print the default config file's path
-  shadows config path -c ./alt.toml  print the path given, without checking it exists`,
+  shadows config path -c ./alt.toml  print that path, existing or not`,
 	// cobra.NoArgs refuses any positional argument as a usage error.
 	Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
