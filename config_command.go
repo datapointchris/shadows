@@ -54,7 +54,14 @@ func configFilePath(cmd *cobra.Command) (string, error) {
 	if path != "" {
 		return path, nil
 	}
-	return config.GetDefaultConfigPath()
+	defaultPath, err := config.GetDefaultConfigPath()
+	if err != nil {
+		// The default path fails only when neither XDG_CONFIG_HOME nor the
+		// home directory can be found. --config skips both, so the error
+		// names it as a third way out.
+		return "", fmt.Errorf("%w, or pass --config <file>", err)
+	}
+	return defaultPath, nil
 }
 
 func init() {

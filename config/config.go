@@ -45,7 +45,12 @@ func xdgDir(envVar string, fallback ...string) (string, error) {
 		// fmt.Errorf creates an error with a formatted message
 		// %w is a special verb that wraps the original error
 		// This allows errors to be unwrapped later with errors.Unwrap()
-		return "", fmt.Errorf("failed to get home directory: %w", err)
+		//
+		// The message names both ways out, because either one fixes it.
+		// The wrapped error names the variable the home directory comes from
+		// on this OS: $HOME on Linux and Mac, %userprofile% on Windows.
+		return "", fmt.Errorf("cannot find a directory for %s: %s is unset or relative, and %w; set %s to an absolute path or set the home directory",
+			appName, envVar, err, envVar)
 	}
 
 	// filepath.Join concatenates path elements with the OS-specific separator
