@@ -26,8 +26,10 @@ Anything that leaves the process goes through one named function, and every call
 That function is where a timeout, a retry or a test stub attaches, once.
 
 - **`.git/info/exclude` in a work repo** is written only by package `exclude`:
-  `exclude.Add` creates `.git/info` if missing and appends, and `exclude.Remove` rewrites
-  the file through `writeLines`.
+  `exclude.Add` creates `info/` if missing and appends, and `exclude.Remove` rewrites
+  the file through `writeLines`. `exclude.FilePath` finds the file by following a `.git`
+  file's `gitdir:` line and the git directory's `commondir`, as git does. So a linked
+  worktree or a submodule reads the same exclude file that git reads for it.
 - **The shadows data directory** is created only by `config.EnsureShadowsDir`.
 
 The code runs no subprocess, makes no network call and opens no database yet. When the

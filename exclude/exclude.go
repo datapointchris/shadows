@@ -18,33 +18,124 @@ import (
 	"strings"
 )
 
-// FilePath returns the path to .git/info/exclude for a repository.
+// FilePath returns the path to a repository's info/exclude file.
 //
-// .git/info/exclude holds ignore patterns that are not committed to the repo.
+// info/exclude holds ignore patterns that are not committed to the repo.
 // It's perfect for personal ignore rules that shouldn't affect the team.
+//
+// In an ordinary clone .git is a directory, and the file is .git/info/exclude.
+// In a linked worktree (made by `git worktree add`) or a submodule, .git is a
+// small text file instead. Its one line, "gitdir: <path>", names the real git
+// directory somewhere else. A linked worktree's git directory also holds a
+// "commondir" file naming the directory it shares with the main checkout, and
+// info/exclude lives in that shared directory, because every worktree of a
+// repository reads the same exclude file. FilePath follows the same two files
+// git follows, so it returns the path `git rev-parse --git-path info/exclude`
+// prints, without running git.
 //
 // Parameters:
 //
-//	repoPath: absolute path to the Git repository (the directory containing .git/)
+//	repoPath: absolute path to the Git repository's work tree (the directory containing .git)
 //
 // Returns:
-//   - path to .git/info/exclude
-//   - error if the repository doesn't have a .git directory
+//   - path to the info/exclude file git reads for this work tree
+//   - error if the directory has no .git, or a pointer file in the chain names nothing
 func FilePath(repoPath string) (string, error) {
-	// Build the path to .git/info/exclude
-	// filepath.Join handles OS-specific path separators
-	excludePath := filepath.Join(repoPath, ".git", "info", "exclude")
+	gitDir, err := gitDirOf(repoPath)
+	if err != nil {
+		return "", err
+	}
 
-	// Check if .git directory exists
-	gitDir := filepath.Join(repoPath, ".git")
-	if _, err := os.Stat(gitDir); err != nil {
+	commonDir, err := commonDirOf(gitDir)
+	if err != nil {
+		return "", err
+	}
+
+	// filepath.Join handles OS-specific path separators
+	return filepath.Join(commonDir, "info", "exclude"), nil
+}
+
+// gitDirOf returns a work tree's git directory: .git itself where it is a
+// directory, or the directory a .git file's "gitdir:" line names.
+func gitDirOf(repoPath string) (string, error) {
+	dotGit := filepath.Join(repoPath, ".git")
+
+	// os.Stat follows symlinks and reports whether .git is a file or a directory
+	info, err := os.Stat(dotGit)
+	if err != nil {
 		if os.IsNotExist(err) {
 			return "", fmt.Errorf("not a git repository: %s", repoPath)
 		}
-		return "", fmt.Errorf("failed to access .git directory: %w", err)
+		return "", fmt.Errorf("failed to access .git: %w", err)
 	}
 
-	return excludePath, nil
+	if info.IsDir() {
+		return dotGit, nil
+	}
+
+	// .git is a file, as in a linked worktree or a submodule.
+	// Git writes a relative gitdir path relative to the work tree.
+	target, err := readPointer(dotGit, "gitdir: ")
+	if err != nil {
+		return "", err
+	}
+	return resolvePointer(repoPath, target), nil
+}
+
+// commonDirOf returns the directory a git directory shares with the main
+// checkout: the path its "commondir" file names, or the git directory itself
+// where that file is absent, as in an ordinary clone or a submodule.
+func commonDirOf(gitDir string) (string, error) {
+	commonFile := filepath.Join(gitDir, "commondir")
+	if _, err := os.Stat(commonFile); err != nil {
+		if os.IsNotExist(err) {
+			return gitDir, nil
+		}
+		return "", fmt.Errorf("failed to access %s: %w", commonFile, err)
+	}
+
+	// Git writes a relative commondir path relative to the git directory
+	// holding the file, usually "../.." from .git/worktrees/<name>.
+	target, err := readPointer(commonFile, "")
+	if err != nil {
+		return "", err
+	}
+	return resolvePointer(gitDir, target), nil
+}
+
+// readPointer reads the path a one-line pointer file names after prefix.
+//
+// The ".git" file of a linked worktree holds "gitdir: <path>", and a
+// "commondir" file holds the bare path, so its prefix is "".
+func readPointer(path, prefix string) (string, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return "", fmt.Errorf("failed to read %s: %w", path, err)
+	}
+
+	// strings.Cut splits at the first newline; the pointer is the first line
+	firstLine, _, _ := strings.Cut(string(raw), "\n")
+
+	// strings.CutPrefix reports whether the line started with prefix at all
+	target, found := strings.CutPrefix(strings.TrimSpace(firstLine), prefix)
+	if !found || target == "" {
+		return "", fmt.Errorf("%s names no git directory", path)
+	}
+	return target, nil
+}
+
+// resolvePointer turns a pointer file's target into a usable path.
+//
+// Git writes forward slashes on every platform, so filepath.FromSlash converts
+// them for Windows. An absolute target stands as it is. A relative target is
+// joined onto base, which the caller passes as the directory that git measured
+// the target from.
+func resolvePointer(base, target string) string {
+	target = filepath.FromSlash(target)
+	if filepath.IsAbs(target) {
+		return filepath.Clean(target)
+	}
+	return filepath.Join(base, target)
 }
 
 // Add adds a path pattern to .git/info/exclude.
@@ -70,10 +161,10 @@ func Add(repoPath, pattern string) (err error) {
 		return err
 	}
 
-	// Ensure the .git/info directory exists
+	// Ensure the info directory exists in the shared git directory
 	infoDir := filepath.Dir(excludePath)
 	if err := os.MkdirAll(infoDir, 0o755); err != nil {
-		return fmt.Errorf("failed to create .git/info directory: %w", err)
+		return fmt.Errorf("failed to create %s: %w", infoDir, err)
 	}
 
 	// Check if pattern already exists
