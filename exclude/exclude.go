@@ -180,11 +180,11 @@ func Add(repoPath, pattern string) (err error) {
 	// Open file in append mode
 	// os.O_APPEND: append to end of file
 	// os.O_CREATE: create file if it doesn't exist
-	// os.O_WRONLY: open for writing only
+	// os.O_RDWR: open for reading and writing, so the last byte can be read
 	// The | operator combines these flags (bitwise OR)
 	//
 	// 0644 permissions: owner can read/write, group and others can only read
-	file, err := os.OpenFile(excludePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	file, err := os.OpenFile(excludePath, os.O_APPEND|os.O_CREATE|os.O_RDWR, 0o644)
 	if err != nil {
 		return fmt.Errorf("failed to open exclude file: %w", err)
 	}
@@ -197,14 +197,44 @@ func Add(repoPath, pattern string) (err error) {
 		}
 	}()
 
+	// A file edited by hand may end without a newline. Appending straight after
+	// that last line would join it and the pattern into one line, which matches
+	// neither. So the pattern starts on a new line in that case.
+	lead, err := newlineBefore(file)
+	if err != nil {
+		return err
+	}
+
 	// Write the pattern followed by a newline
 	// _ ignores the number of bytes written (we don't need it)
 	// We check the error though!
-	if _, err := fmt.Fprintln(file, pattern); err != nil {
+	if _, err := fmt.Fprintf(file, "%s%s\n", lead, pattern); err != nil {
 		return fmt.Errorf("failed to write to exclude file: %w", err)
 	}
 
 	return nil
+}
+
+// newlineBefore returns "\n" when file has content whose last byte is not a
+// newline, and "" otherwise, so an append always starts on its own line.
+func newlineBefore(file *os.File) (string, error) {
+	info, err := file.Stat()
+	if err != nil {
+		return "", fmt.Errorf("failed to check exclude file: %w", err)
+	}
+	if info.Size() == 0 {
+		return "", nil
+	}
+
+	// ReadAt reads at an offset without moving the append position
+	last := make([]byte, 1)
+	if _, err := file.ReadAt(last, info.Size()-1); err != nil {
+		return "", fmt.Errorf("failed to read the end of the exclude file: %w", err)
+	}
+	if last[0] == '\n' {
+		return "", nil
+	}
+	return "\n", nil
 }
 
 // Remove removes a path pattern from .git/info/exclude.
