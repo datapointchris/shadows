@@ -30,7 +30,7 @@ const (
 //
 // In Cobra, commands are organized hierarchically:
 // - rootCmd is the top-level command (just "shadows")
-// - Other commands are added as subcommands (e.g., "shadows init", "shadows add")
+// - Other commands are added as subcommands (e.g., "shadows config")
 //
 // The cobra.Command struct defines a command with its usage, description,
 // and the function to run when the command is executed.
@@ -52,18 +52,18 @@ var rootCmd = &cobra.Command{
 	Long: `Shadows is a CLI tool for managing personal development files that live
 in work repositories but shouldn't be committed.
 
-It allows you to:
+It is being built to:
   - Track personal tests, scripts and experiments apart from your work repo
   - Sync these files between environments (WSL/Windows, multiple machines)
   - Version control your personal files with Git
   - Promote files to your work repo when ready
 
-Example workflow:
-  $ shadows init                       # Set up shadow tracking
-  $ shadows add tests/test_my_exp.py   # Track a personal test file
-  $ shadows list                       # See all shadow files
-  $ shadows sync                       # Sync between environments
-  $ shadows promote tests/test_my_exp.py  # Graduate to work repo`,
+The init, add, list, sync and promote commands are planned and not yet built.
+Every command this screen lists runs today.
+
+Examples:
+  shadows config path                print the config file Shadows reads
+  shadows config path -c ./alt.toml  print that path, existing or not`,
 
 	// Run is the function that executes when the command is called.
 	// We use RunE instead of Run so we can return errors.

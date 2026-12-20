@@ -66,6 +66,15 @@ export PATH=$PATH:$(pwd)/bin
 
 ### Basic Usage
 
+One command runs today. It prints the path of the config file Shadows reads:
+
+```bash
+shadows config path
+```
+
+The workflow below is planned. None of its commands is built yet, so each fails with
+`unknown command` until it lands.
+
 ```bash
 # Navigate to your work repository
 cd ~/work/my-project
