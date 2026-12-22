@@ -47,21 +47,18 @@ var configPathCmd = &cobra.Command{
 // Only a command that declares --config can call it. On any other command
 // cmd.Flags().GetString returns an error, because the flag does not exist.
 func configFilePath(cmd *cobra.Command) (string, error) {
-	path, err := cmd.Flags().GetString("config")
+	flagValue, err := cmd.Flags().GetString("config")
 	if err != nil {
 		return "", err
 	}
-	if path != "" {
-		return path, nil
-	}
-	defaultPath, err := config.GetDefaultConfigPath()
+	path, err := config.ResolveConfigPath(flagValue)
 	if err != nil {
-		// The default path fails only when neither XDG_CONFIG_HOME nor the
-		// home directory can be found. --config skips both, so the error
+		// Only the default path can fail, when neither XDG_CONFIG_HOME nor
+		// the home directory can be found. --config skips both, so the error
 		// names it as a third way out.
 		return "", fmt.Errorf("%w, or pass --config <file>", err)
 	}
-	return defaultPath, nil
+	return path, nil
 }
 
 func init() {

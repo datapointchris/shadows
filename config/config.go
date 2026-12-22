@@ -101,6 +101,20 @@ func GetDefaultConfigPath() (string, error) {
 	return configPath, nil
 }
 
+// ResolveConfigPath returns the config file that path names, or the default
+// config file when path is empty.
+//
+// "" is what an unset --config flag holds, so it means "none given". Every
+// function that takes a config path asks here, so they all agree on which
+// file an unset flag means. Only the default can fail to resolve, so a
+// path that isn't empty never returns an error.
+func ResolveConfigPath(path string) (string, error) {
+	if path != "" {
+		return path, nil
+	}
+	return GetDefaultConfigPath()
+}
+
 // EnsureShadowsDir creates the config's ShadowsDir if it doesn't exist.
 //
 // Initialization must call this to make sure we have a place to store our
@@ -135,18 +149,14 @@ func EnsureShadowsDir(cfg *Config) error {
 // every command on values the user did not write, and nothing would print
 // that the file was skipped.
 func LoadConfig(path string) (*Config, error) {
-	// If no path specified, use default
-	if path == "" {
-		var err error
-		path, err = GetDefaultConfigPath()
-		if err != nil {
-			return nil, err
-		}
+	path, err := ResolveConfigPath(path)
+	if err != nil {
+		return nil, err
 	}
 
 	// Check if config file exists
 	// os.Stat returns file info or an error
-	_, err := os.Stat(path)
+	_, err = os.Stat(path)
 	if err != nil {
 		if os.IsNotExist(err) {
 			// Config doesn't exist, return default
@@ -164,13 +174,9 @@ func LoadConfig(path string) (*Config, error) {
 //
 // TODO: Implement TOML serialization when we need persistent configuration.
 func SaveConfig(cfg *Config, path string) error {
-	// If no path specified, use default
-	if path == "" {
-		var err error
-		path, err = GetDefaultConfigPath()
-		if err != nil {
-			return err
-		}
+	path, err := ResolveConfigPath(path)
+	if err != nil {
+		return err
 	}
 
 	// TODO: Serialize Config to TOML and write to file
