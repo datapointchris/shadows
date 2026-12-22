@@ -226,7 +226,7 @@ go doc os/exec
 go doc fmt.Println
 
 # Run a specific test
-go test -run TestConfigLoad ./config
+go test -run TestLoadConfig ./config
 
 # Run tests with verbose output
 go test -v ./...
@@ -270,7 +270,8 @@ Here's what a typical development session looks like:
 # 1. Start a new feature
 git checkout -b feature/database-schema
 
-# 2. Create the file
+# 2. Create the package directory and the file
+mkdir -p database
 touch database/schema.sql
 
 # 3. Write the code (in your editor)
