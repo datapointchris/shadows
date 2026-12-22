@@ -18,11 +18,13 @@ shadows restore <file>           # Restore previous version
 shadows push                     # Push to remote
 shadows pull                     # Pull from remote
 shadows config path              # Print the config file's path
+shadows completion <shell>       # Print a shell's completion script
+shadows help <command>           # Show help for a command
 ```
 
 ## Global Flags
 
-- `--help, -h` - Show help for any command
+- `--help, -h` - Show help for any command. `shadows help <command>` prints the same screen
 
 Every other flag belongs to the command that reads it, and is listed under that command.
 
@@ -528,6 +530,32 @@ shadows config path
 
 Prints the `--config` value when one is given. Otherwise it prints the default, `config.toml` in
 the Shadows directory under `$XDG_CONFIG_HOME`, or under `~/.config` when that is unset.
+
+---
+
+### `shadows completion <shell>`
+
+Print the script that lets a shell complete `shadows` commands and flags on Tab.
+
+**Usage:**
+
+```bash
+# Load completions into the current zsh session
+source <(shadows completion zsh)
+```
+
+**Arguments:**
+
+- `<shell>` - `bash`, `zsh`, `fish` or `powershell`
+
+**Flags:**
+
+- `--no-descriptions` - Leave the descriptions out of the completions
+
+**What it does:**
+
+Prints the script to stdout and changes no file. `shadows completion <shell> --help` says how to
+load it in that shell, for one session or for every new one.
 
 ---
 

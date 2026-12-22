@@ -7,4 +7,4 @@ feature.
 ## Documentation
 
 - [Architecture Overview](OVERVIEW.md) — Storage layout across the XDG config and data directories, the data flow through add, sync and promote, the package-by-package breakdown, and the decisions behind SQLite and `.git/info/exclude`
-- [Development Roadmap](ROADMAP.md) — The eight phases from MVP to TUI, the feature checklist inside each, the backlog, and where the work currently stands
+- [Development Roadmap](ROADMAP.md) — The phases from MVP to advanced features, the feature checklist inside each, the backlog, and where the work currently stands
