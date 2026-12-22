@@ -8,7 +8,7 @@ import "time"
 // Structs are similar to classes in other languages, but simpler.
 //
 // Field naming convention:
-// - Exported (public) fields start with uppercase: Name, WSLPath
+// - Exported (public) fields start with uppercase: Name, Locations
 // - Unexported (private) fields start with lowercase: id (we don't have any here)
 //
 // Struct tags (the backticks) provide metadata about the field.
@@ -29,14 +29,21 @@ type Repository struct {
 	// Example: "my-work-project"
 	Name string `json:"name" toml:"name" db:"name"`
 
-	// WSLPath is the absolute path to the work repository in WSL/Linux.
-	// Example: "/home/chris/work/my-project"
-	WSLPath string `json:"wsl_path" toml:"wsl_path" db:"wsl_path"`
-
-	// WindowsPath is the absolute path to the work repository in Windows.
-	// Example: "C:\\Users\\chris\\work\\my-project"
-	// or from WSL: "/mnt/c/Users/chris/work/my-project"
-	WindowsPath string `json:"windows_path" toml:"windows_path" db:"windows_path"`
+	// Locations holds the absolute path to the work repository in each
+	// location it is checked out in. The keys are the Location constants.
+	// Example:
+	//   LocationWSL:     "/home/chris/work/my-project"
+	//   LocationWindows: "C:\\Users\\chris\\work\\my-project"
+	//                    or from WSL: "/mnt/c/Users/chris/work/my-project"
+	//
+	// In Go, map[K]V maps keys of type K to values of type V. Reading a key
+	// that isn't there returns V's zero value, so a location with no path
+	// reads as "".
+	//
+	// The db tag "-" means there is no column for this field. The planned
+	// schema in docs/architecture/OVERVIEW.md gives each path a row of its
+	// own in a repository_locations table.
+	Locations map[Location]string `json:"locations" toml:"locations" db:"-"`
 
 	// ShadowRepoPath is where shadow files are stored.
 	// Example: "/home/chris/.local/share/shadows/repos/my-project"
@@ -49,9 +56,9 @@ type Repository struct {
 	GitRemote string `json:"git_remote,omitempty" toml:"git_remote,omitempty" db:"git_remote"`
 
 	// ActiveLocation tracks where the user last worked (for conflict detection).
-	// Values: "wsl", "windows", or ""
+	// It is one of the Location constants, or "" when none is recorded.
 	// This helps us know which location has the most recent changes.
-	ActiveLocation string `json:"active_location,omitempty" toml:"active_location,omitempty" db:"active_location"`
+	ActiveLocation Location `json:"active_location,omitempty" toml:"active_location,omitempty" db:"active_location"`
 
 	// CreatedAt is when this repository was initialized in Shadows.
 	// In Go, time.Time is the standard type for timestamps.
@@ -158,13 +165,22 @@ const (
 	StatusDeleted = "deleted"
 )
 
-// Location constants for Repository.ActiveLocation
-const (
-	// LocationWSL indicates the file was last modified in WSL/Linux.
-	LocationWSL = "wsl"
+// Location names an environment a work repository is checked out in.
+//
+// In Go, 'type Location string' defines a new type whose underlying type is
+// string. The compiler refuses a plain string variable where a Location is
+// expected, so a path can't be passed as a location by mistake.
+type Location string
 
-	// LocationWindows indicates the file was last modified in Windows.
-	LocationWindows = "windows"
+// The known locations. This block is the one place that lists them, and
+// Repository.Locations and Repository.ActiveLocation both take their values
+// from it. A new location is one constant here, with no new struct field.
+const (
+	// LocationWSL is WSL/Linux.
+	LocationWSL Location = "wsl"
+
+	// LocationWindows is Windows.
+	LocationWindows Location = "windows"
 )
 
 // DefaultConfig returns a Config with default values.
@@ -207,9 +223,9 @@ func (r *Repository) IsValid() bool {
 	// Check that required fields are not empty
 	// In Go, the zero value for strings is "" (empty string)
 	return r.Name != "" &&
-		r.WSLPath != "" &&
+		r.Locations[LocationWSL] != "" &&
 		r.ShadowRepoPath != ""
-	// Note: WindowsPath is optional (user might only use WSL)
+	// Note: only the WSL path is required (user might only use WSL)
 }
 
 // IsValid checks if a ShadowFile has all required fields.

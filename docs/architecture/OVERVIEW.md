@@ -160,9 +160,9 @@ file is absent and an error when it exists. `SaveConfig` always returns an error
 
 **Data Structures:** `config/types.go` defines both, with a comment on every field.
 
-- `Repository` is one work repository under shadow tracking: its name, its WSL and Windows
-  paths, where its shadow storage lives, an optional Git remote for backup, and which location
-  was last worked in.
+- `Repository` is one work repository under shadow tracking: its name, its path in each
+  location, where its shadow storage lives, an optional Git remote for backup, and which location
+  was last worked in. The `Location` constants in the same file list the known locations.
 - `ShadowFile` is one tracked file: the repository it belongs to, its path relative to that
   repository's root, its status (shadowed, promoted or deleted), and when it was added and
   promoted.
@@ -189,12 +189,20 @@ file is absent and an error when it exists. `SaveConfig` always returns an error
 CREATE TABLE repositories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT UNIQUE NOT NULL,
-    wsl_path TEXT NOT NULL,
-    windows_path TEXT NOT NULL,
     shadow_repo_path TEXT NOT NULL,
     git_remote TEXT,
     active_location TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- One row per location a repository is checked out in.
+-- location is a Location constant from config/types.go.
+CREATE TABLE repository_locations (
+    repository_id INTEGER NOT NULL,
+    location TEXT NOT NULL,
+    path TEXT NOT NULL,
+    FOREIGN KEY (repository_id) REFERENCES repositories(id),
+    PRIMARY KEY (repository_id, location)
 );
 
 CREATE TABLE shadow_files (
@@ -390,7 +398,7 @@ Shadows is a private CLI with no external consumers. The `internal/` enforcement
 **Database stores:**
 
 - Which files are shadowed
-- Repository locations (WSL/Windows paths)
+- Repository locations (one path per location)
 - Status (shadowed/promoted/deleted)
 - Timestamps
 
