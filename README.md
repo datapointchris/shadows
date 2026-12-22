@@ -66,7 +66,8 @@ export PATH=$PATH:$(pwd)/bin
 
 ### Basic Usage
 
-One command runs today. It prints the path of the config file Shadows reads:
+One command runs today. It prints where the config file belongs, though no command reads that
+file yet:
 
 ```bash
 shadows config path

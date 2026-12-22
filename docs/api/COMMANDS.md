@@ -524,7 +524,8 @@ shadows pull
 
 ### `shadows config path`
 
-Print the path of the config file Shadows reads.
+Print where the config file belongs. No command reads that file yet, so settings written there
+have no effect.
 
 **Usage:**
 
@@ -534,7 +535,7 @@ shadows config path
 
 **Flags:**
 
-- `--config, -c <path>` - Config file to read in place of the default
+- `--config, -c <path>` - Path to print in place of the default
 
 **What it does:**
 

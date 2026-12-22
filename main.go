@@ -62,7 +62,7 @@ The init, add, list, sync and promote commands are planned and not yet built.
 Every command this screen lists runs today.
 
 Examples:
-  shadows config path                print the config file Shadows reads
+  shadows config path                print where the config file belongs
   shadows config path -c ./alt.toml  print that path, existing or not`,
 
 	// Run is the function that executes when the command is called.

@@ -11,8 +11,7 @@ import (
 )
 
 // TestConfigPathHonorsConfigFlag pins that 'shadows config path' answers
-// with the file --config names, so a user who passes one sees the file that
-// is actually read rather than the default.
+// with the file --config names rather than the default.
 //
 // SetOut sends the command's output to a buffer the test can read.
 func TestConfigPathHonorsConfigFlag(t *testing.T) {

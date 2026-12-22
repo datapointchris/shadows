@@ -13,16 +13,17 @@ import (
 // lists the subcommands below it.
 var configCmd = &cobra.Command{
 	Use:   "config",
-	Short: "Show where Shadows reads its configuration",
+	Short: "Show where the config file belongs",
 }
 
-// configPathCmd prints the path of the config file Shadows reads.
+// configPathCmd prints the path where the config file belongs. It opens nothing,
+// and no command reads the file yet, so the help text says so.
 //
 // It exists so the path is never written into help text or docs, because the
 // path depends on XDG_CONFIG_HOME and the home directory of whoever runs it.
 var configPathCmd = &cobra.Command{
 	Use:   "path",
-	Short: "Print the path of the config file Shadows reads",
+	Short: "Print where the config file belongs (no command reads it yet)",
 	// Example is printed under "Examples:" in 'shadows config path --help'.
 	// Cobra prints the string as written, so the two-space indent and the
 	// column the descriptions line up in are typed here by hand.
@@ -41,7 +42,7 @@ var configPathCmd = &cobra.Command{
 	},
 }
 
-// configFilePath returns the config file a command reads: the --config
+// configFilePath returns the config file a command line names: the --config
 // value when one was given, and the default path otherwise.
 //
 // Only a command that declares --config can call it. On any other command
@@ -65,7 +66,7 @@ func init() {
 	// --config is declared here, on the one command that reads it, rather
 	// than on rootCmd, where every command would inherit and advertise it.
 	// Flags() holds the flags local to this command alone.
-	configPathCmd.Flags().StringP("config", "c", "", "config file to read in place of the default")
+	configPathCmd.Flags().StringP("config", "c", "", "path to print in place of the default")
 
 	configCmd.AddCommand(configPathCmd)
 	rootCmd.AddCommand(configCmd)
