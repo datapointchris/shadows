@@ -23,12 +23,14 @@ This guide will help you learn Go while building the Shadows project. It's struc
 **Example from our project:**
 
 ```go
-// In main.go
+// In config_command.go
 package main  // This is an executable
 
 import (
     "fmt"  // Standard library package
+
     "github.com/datapointchris/shadows/config"  // Our package
+    "github.com/spf13/cobra"  // Someone else's package, listed in go.mod
 )
 ```
 
@@ -108,10 +110,11 @@ func divide(a, b int) (result int, err error) {
 }
 ```
 
-**In our project:**
+**In our project's planned design:**
+
+The planned `shadow/` package must provide a function of this shape. Neither exists yet:
 
 ```go
-// From shadow/shadow.go
 func AddFile(repoName, filePath string) error {
     // Do something
     if err := validatePath(filePath); err != nil {
@@ -592,7 +595,8 @@ initCmd.Flags().StringVarP(&config, "config", "c", "", "Config file")
 
 ### 2. Database with SQLite
 
-We use `modernc.org/sqlite` - a pure Go SQLite driver.
+The planned database must use `modernc.org/sqlite`, a pure Go SQLite driver. `go.mod` does not
+list it yet, so run `go get modernc.org/sqlite` before trying the code below.
 
 **Basic pattern:**
 

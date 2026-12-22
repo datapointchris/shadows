@@ -145,7 +145,7 @@ GOOS=linux GOARCH=amd64 go build -o bin/shadows .
 
    ```bash
    git add .
-   git commit -m "Add feature: your feature description"
+   git commit -m "feat: your feature description"
    ```
 
 5. **Push and create PR**

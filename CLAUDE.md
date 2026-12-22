@@ -12,13 +12,18 @@ repo-specific flag.
 
 ## Architecture Overview
 
-A shadow file lives naturally in a work repository but is tracked separately. `shadows add
-<path>` copies it into shadow storage at `repos/<repo>/<path>` under the data directory,
-`$XDG_DATA_HOME/shadows` (fallback `~/.local/share/shadows`), and adds it to
-`.git/info/exclude`, so the work repo never sees it. Shadow storage is a Git repository, which
-gives every file version history. `shadows sync` moves changes between environments, and
-`shadows promote <path>` hands a file to the work repo once it is ready. A SQLite database
-records which files are shadowed and where each repository lives.
+What runs today is `shadows config path`, plus the `completion` and `help` commands that Cobra
+adds. Package `config` resolves the config and data paths, and package `exclude` edits
+`.git/info/exclude`, though no command calls `exclude` yet. The rest of this section is the
+planned design. None of `add`, `sync`, `promote`, shadow storage or the database is built.
+
+A shadow file lives naturally in a work repository but must be tracked separately. `shadows add
+<path>` must copy it into shadow storage at `repos/<repo>/<path>` under the data directory,
+`$XDG_DATA_HOME/shadows` (fallback `~/.local/share/shadows`), and add it to
+`.git/info/exclude`, so the work repo never sees it. Shadow storage must be a Git repository, so
+that every file has version history. `shadows sync` must move changes between environments, and
+`shadows promote <path>` must hand a file to the work repo once it is ready. A SQLite database
+must record which files are shadowed and where each repository lives.
 
 ## Every external effect has one door
 

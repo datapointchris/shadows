@@ -285,8 +285,7 @@ go doc os
 go doc os.Open
 
 # View in browser
-go doc -http=:6060
-# Then visit http://localhost:6060/pkg/
+go doc -http
 ```
 
 ## VS Code Shortcuts
@@ -305,7 +304,7 @@ go doc -http=:6060
 
 - **File names**: lowercase with underscores (`shadow_file.go`)
 - **Package names**: single word, lowercase
-- **Comments**: Explain WHY, not WHAT (code shows what)
+- **Comments**: Explain what the Go does as well as why, because this repo teaches Go. When in doubt, add more
 - **Error messages**: Lowercase, no punctuation at end
 - **Struct tags**: Use for serialization (`json:"name"`)
 - **Tests**: Use table-driven tests

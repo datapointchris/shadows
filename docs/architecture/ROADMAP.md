@@ -20,9 +20,7 @@ This roadmap outlines the planned development phases for Shadows. Each phase bui
 
 #### Week 1: Foundation
 
-- [ ] Set up project structure
 - [ ] Create basic CLI with Cobra
-  - [ ] `shadows` - root command
   - [ ] `shadows init` - initialize tracking
   - [ ] `shadows add <file>` - add file
   - [ ] `shadows list` - list files
@@ -33,7 +31,6 @@ This roadmap outlines the planned development phases for Shadows. Each phase bui
 - [ ] Create configuration system
   - [ ] Define config file format (TOML)
   - [ ] Implement config loading/saving
-  - [ ] Define data structures (Repository, ShadowFile)
 
 #### Week 2: Core Functionality
 
@@ -57,7 +54,6 @@ This roadmap outlines the planned development phases for Shadows. Each phase bui
 - [ ] Error handling improvements
 - [ ] Input validation
 - [ ] Help text and documentation
-- [ ] Basic unit tests
 - [ ] Integration testing
 
 ### Deliverables

@@ -1,11 +1,23 @@
 # Shadows Command Reference
 
-This document describes all commands available in Shadows.
+This document describes the commands that run today and the ones that are planned. A section that
+ends in a **Phase** line describes a planned command. It says what the command must do, and
+nothing in it is built. Running a planned command fails with `unknown command`.
 
 ## Command Overview
 
+These run today:
+
 ```text
 shadows                          # Show help
+shadows config path              # Print the config file's path
+shadows completion <shell>       # Print a shell's completion script
+shadows help <command>           # Show help for a command
+```
+
+These are planned:
+
+```text
 shadows init                     # Initialize shadow tracking
 shadows add <file>               # Add file to shadow tracking
 shadows list                     # List shadow files
@@ -17,9 +29,6 @@ shadows log <file>               # Show file history
 shadows restore <file>           # Restore previous version
 shadows push                     # Push to remote
 shadows pull                     # Pull from remote
-shadows config path              # Print the config file's path
-shadows completion <shell>       # Print a shell's completion script
-shadows help <command>           # Show help for a command
 ```
 
 ## Global Flags
@@ -42,13 +51,13 @@ cd ~/work/my-project
 shadows init
 ```
 
-**What it does:**
+**What it must do:**
 
-1. Checks if you're in a Git repository
-2. Prompts for repository information (WSL path, Windows path, etc.)
-3. Creates shadow repository at `repos/<repo-name>/` in the data directory (`$XDG_DATA_HOME/shadows`, fallback `~/.local/share/shadows`)
-4. Adds entry to Shadows database
-5. Initializes Git repository for shadow files
+1. Check that you're in a Git repository
+2. Prompt for repository information (WSL path, Windows path, etc.)
+3. Create a shadow repository at `repos/<repo-name>/` in the data directory (`$XDG_DATA_HOME/shadows`, fallback `~/.local/share/shadows`)
+4. Add an entry to the Shadows database
+5. Initialize a Git repository for shadow files
 
 **Interactive prompts:**
 
@@ -92,13 +101,13 @@ shadows add tests/test_chris_experiment.py
 shadows add scripts/my_helper.sh
 ```
 
-**What it does:**
+**What it must do:**
 
-1. Validates file exists in work repository
-2. Copies file to shadow repository
-3. Adds file to `.git/info/exclude` (so Git ignores it)
-4. Records in database
-5. Commits to shadow repository (if auto-commit enabled)
+1. Validate that the file exists in the work repository
+2. Copy the file to the shadow repository
+3. Add the file to `.git/info/exclude` (so Git ignores it)
+4. Record it in the database
+5. Commit to the shadow repository (if auto-commit is enabled)
 
 **Arguments:**
 
@@ -118,7 +127,7 @@ shadows add tests/test_my_feature.py
 shadows add tests/test_1.py tests/test_2.py scripts/helper.sh
 ```
 
-**Errors:**
+**Errors it must report:**
 
 - File doesn't exist
 - File is outside repository
@@ -139,7 +148,7 @@ List all shadow files for the current repository.
 shadows list
 ```
 
-**Output:**
+**Output it must print:**
 
 ```text
 Shadow files for my-project:
@@ -186,11 +195,11 @@ Remove a file from shadow tracking.
 shadows remove tests/test_old_experiment.py
 ```
 
-**What it does:**
+**What it must do:**
 
-1. Marks file as "deleted" in database
-2. Removes from `.git/info/exclude`
-3. With `--delete`, deletes the file from disk once confirmed
+1. Mark the file as "deleted" in the database
+2. Remove it from `.git/info/exclude`
+3. With `--delete`, delete the file from disk once confirmed
 
 **Arguments:**
 
@@ -241,18 +250,18 @@ Sync shadow files between environments.
 
 ```bash
 # In WSL
-shadows sync    # Syncs changes from WSL to shadow repo
+shadows sync    # Must sync changes from WSL to shadow repo
 
 # In Windows
-shadows sync    # Syncs changes from shadow repo to Windows
+shadows sync    # Must sync changes from shadow repo to Windows
 ```
 
-**What it does:**
+**What it must do:**
 
-1. Detects which files changed in work repository
-2. Detects which files changed in shadow repository
-3. Syncs changes (copies files and commits)
-4. Handles conflicts (asks user which version to keep)
+1. Detect which files changed in the work repository
+2. Detect which files changed in the shadow repository
+3. Sync changes (copy files and commit)
+4. Handle conflicts (ask the user which version to keep)
 
 **Flags:**
 
@@ -278,7 +287,8 @@ shadows sync --strategy ours
 ```
 
 **Conflict resolution:**
-If a file is modified in both locations:
+If a file is modified in both locations, `sync` must ask which version to keep, unless
+`--strategy ours` or `--strategy theirs` settles it:
 
 ```text
 Conflict detected: tests/test_experiment.py
@@ -308,7 +318,7 @@ Show sync status for all shadow files.
 shadows status
 ```
 
-**Output:**
+**Output it must print:**
 
 ```text
 Shadow files status:
@@ -348,12 +358,12 @@ Promote a shadow file to the work repository.
 shadows promote tests/test_feature.py
 ```
 
-**What it does:**
+**What it must do:**
 
-1. Removes file from `.git/info/exclude`
-2. Marks as "promoted" in database
-3. File is now tracked by work repo's Git
-4. Optionally keeps in shadow repo for history
+1. Remove the file from `.git/info/exclude`
+2. Mark it as "promoted" in the database
+3. Leave the file in place, so the work repo's Git can track it
+4. Keep it in the shadow repo for history, unless `--remove-shadow` is given
 
 **Arguments:**
 
@@ -391,7 +401,7 @@ Show version history of a shadow file.
 shadows log tests/test_experiment.py
 ```
 
-**Output:**
+**Output it must print:**
 
 ```text
 History for tests/test_experiment.py:
@@ -433,7 +443,7 @@ shadows restore tests/test_experiment.py --version HEAD~1
 
 **Confirmation:**
 
-`restore` overwrites the file in the work repo. Every version the shadow repo holds can be
+`restore` must overwrite the file in the work repo. Every version the shadow repo holds can be
 restored again, but changes made since the last sync exist nowhere else. So when the file
 has such changes, `restore` must ask first. On a terminal it must name the file and the ref,
 and anything but `y` must leave the file as it is:
@@ -475,10 +485,10 @@ Push shadow repository to remote backup.
 shadows push
 ```
 
-**What it does:**
+**What it must do:**
 
-1. Pushes shadow repo to configured remote
-2. Backs up all shadow files to Git hosting (GitHub, GitLab, etc.)
+1. Push the shadow repo to the configured remote
+2. Back up all shadow files to Git hosting (GitHub, GitLab, etc.)
 
 **Flags:**
 
@@ -498,11 +508,11 @@ Pull shadow repository from remote backup.
 shadows pull
 ```
 
-**What it does:**
+**What it must do:**
 
-1. Pulls latest changes from remote
-2. Updates local shadow repository
-3. Syncs changes to work repository
+1. Pull the latest changes from the remote
+2. Update the local shadow repository
+3. Sync changes to the work repository
 
 **Flags:**
 
@@ -564,17 +574,24 @@ load it in that shell, for one session or for every new one.
 - `0` - Success
 - `1` - General error
 - `2` - Invalid arguments
+
+The planned commands must add these, and nothing returns them yet:
+
 - `3` - Not in a Git repository
 - `4` - Shadow tracking not initialized
 - `5` - Conflict detected (needs manual resolution)
 
 ## Environment Variables
 
+These are planned. Shadows must read each one, and reads none of them yet:
+
 - `SHADOWS_CONFIG` - Path to config file (overrides default)
 - `SHADOWS_DIR` - Path to shadows directory (overrides default)
 - `SHADOWS_VERBOSE` - Set to `1` for verbose output
 
 ## Examples
+
+Both workflows use planned commands, so neither runs yet.
 
 ### Typical Workflow
 
@@ -614,13 +631,15 @@ shadows push
 # Machine 2 (WSL)
 shadows init --remote git@github.com:chris/shadows-my-project.git
 shadows pull
-# Now you have the shadow file on machine 2!
+# The shadow file must now be on machine 2
 ```
 
 ## Notes
 
-- All file paths should be relative to the repository root
-- Shadow files are never committed to the work repository
-- Use `.git/info/exclude` to ignore files locally (not `.gitignore`)
-- Shadow repositories use Git for versioning (you get full history)
-- You can manually work with shadow repos at `repos/<repo-name>/` in the data directory
+The planned commands must keep to these:
+
+- All file paths must be relative to the repository root
+- Shadow files must stay out of the work repository's commits until they are promoted
+- Files must be ignored locally through `.git/info/exclude` (not `.gitignore`)
+- Shadow repositories must use Git for versioning, so you get full history
+- Shadow repos at `repos/<repo-name>/` in the data directory must stay ordinary Git repositories, so you can work with them by hand
