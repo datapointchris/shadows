@@ -259,15 +259,6 @@ func Remove(repoPath, pattern string) error {
 		return err
 	}
 
-	// Check if file exists
-	if _, err := os.Stat(excludePath); err != nil {
-		if os.IsNotExist(err) {
-			// File doesn't exist, so pattern can't be in it
-			return nil
-		}
-		return fmt.Errorf("failed to check exclude file: %w", err)
-	}
-
 	// Read all lines from the file
 	lines, err := readLines(excludePath)
 	if err != nil {
@@ -278,11 +269,16 @@ func Remove(repoPath, pattern string) error {
 	// We'll build a new slice without that line
 	var newLines []string
 	for _, line := range lines {
-		// strings.TrimSpace removes leading/trailing whitespace
-		// This allows us to match "pattern" and "  pattern  "
-		if strings.TrimSpace(line) != pattern {
+		if !lineMatches(line, pattern) {
 			newLines = append(newLines, line)
 		}
+	}
+
+	// Equal lengths mean no line matched, so there is nothing to write.
+	// writeLines creates a missing file, so returning here also keeps an
+	// absent exclude file absent.
+	if len(newLines) == len(lines) {
+		return nil
 	}
 
 	// Write the filtered lines back to the file
@@ -307,15 +303,6 @@ func Contains(repoPath, pattern string) (bool, error) {
 // This is a helper function (unexported, starts with lowercase).
 // It's only used within this package.
 func patternExists(excludePath, pattern string) (bool, error) {
-	// Check if file exists
-	if _, err := os.Stat(excludePath); err != nil {
-		if os.IsNotExist(err) {
-			// File doesn't exist, so pattern can't be in it
-			return false, nil
-		}
-		return false, fmt.Errorf("failed to check exclude file: %w", err)
-	}
-
 	// Read all lines
 	lines, err := readLines(excludePath)
 	if err != nil {
@@ -324,7 +311,7 @@ func patternExists(excludePath, pattern string) (bool, error) {
 
 	// Check each line
 	for _, line := range lines {
-		if strings.TrimSpace(line) == pattern {
+		if lineMatches(line, pattern) {
 			return true, nil
 		}
 	}
@@ -332,13 +319,28 @@ func patternExists(excludePath, pattern string) (bool, error) {
 	return false, nil
 }
 
-// readLines reads all lines from a file and returns them as a slice of strings.
+// lineMatches reports whether a line of the exclude file holds pattern.
 //
-// This is a helper function for reading the exclude file.
+// strings.TrimSpace removes leading/trailing whitespace, so both "pattern"
+// and "  pattern  " match. Finding a pattern and removing it both ask here,
+// so a line that one of them matches is always a line the other matches.
+func lineMatches(line, pattern string) bool {
+	return strings.TrimSpace(line) == pattern
+}
+
+// readLines reads all lines of the exclude file and returns them as a slice of
+// strings.
+//
+// Git treats a missing exclude file as one with no patterns, so a missing file
+// gives no lines rather than an error. A nil slice is an empty slice in Go:
+// len is 0 and a range loop over it runs zero times, so callers need no check.
 func readLines(path string) ([]string, error) {
 	// Open file for reading
 	file, err := os.Open(path)
 	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, nil
+		}
 		return nil, fmt.Errorf("failed to open file: %w", err)
 	}
 	// This is a read-only handle, so a Close error cannot lose data — ignore it.
