@@ -8,6 +8,8 @@ Make sure you have:
 
 - ✅ Go installed at the version on the `go` line of [go.mod](go.mod) or newer (`go version` to check)
 - ✅ Git installed
+- ✅ [Task](https://taskfile.dev/installation/) installed, which runs the `task` commands below
+- ✅ gofumpt installed, which `task format` runs. [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) says which version to install
 - ✅ A text editor (VS Code recommended)
 
 ## Step 1: Verify the Setup

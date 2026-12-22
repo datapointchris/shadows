@@ -8,6 +8,8 @@ This guide will help you set up your development environment and start building 
 
 - **Go** at the version on the `go` line of [go.mod](../go.mod) or newer - [Install Go](https://golang.org/doc/install)
 - **Git** - Should already be installed on most systems
+- **Task** - Runs the `task` commands in [Taskfile.yml](../Taskfile.yml) - [Install Task](https://taskfile.dev/installation/)
+- **gofumpt** - The formatter `task format` runs. Install the version that the `gofumpt` hook in [.pre-commit-config.yaml](../.pre-commit-config.yaml) pins, with `go install mvdan.cc/gofumpt@<version>`. Another version can format code in a way the commit hook rewrites
 
 ### Recommended
 
