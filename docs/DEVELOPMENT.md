@@ -173,8 +173,8 @@ Let's add the `init` command together.
 1. **Create the command file**
    Create `init.go` in the repo root (same package as `main.go`)
 
-2. **Understand the code**
-   Read through the file and the comments explaining each part
+2. **Write the command**
+   Model it on `config_command.go`, whose comments explain each part of a command
 
 3. **Build and test**
 
@@ -190,8 +190,6 @@ Now we'll make the `init` command actually do something:
 1. **Check if we're in a Git repo**
 2. **Prompt for repository information**
 3. **Create a database entry**
-
-Follow the TODO comments in the scaffold code!
 
 ## Testing
 
