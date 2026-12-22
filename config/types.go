@@ -100,7 +100,10 @@ type ShadowFile struct {
 	AddedDate time.Time `json:"added_date" toml:"added_date" db:"added_date"`
 
 	// PromotedDate is when this file was promoted to the work repository.
-	// It's a pointer (*time.Time) because it can be nil (not yet promoted).
+	// It's a pointer (*time.Time) because it can be nil (no date recorded).
+	//
+	// It says when the promotion happened, never whether it did. Status alone
+	// decides that, so ask IsPromoted rather than checking this for nil.
 	//
 	// In Go:
 	// - time.Time is always a valid time (zero value is year 0001)
@@ -237,7 +240,7 @@ func (sf *ShadowFile) IsValid() bool {
 
 // IsPromoted checks if the shadow file has been promoted to the work repo.
 func (sf *ShadowFile) IsPromoted() bool {
-	return sf.Status == StatusPromoted && sf.PromotedDate != nil
+	return sf.Status == StatusPromoted
 }
 
 // IsShadowed checks if the file is actively being tracked as a shadow file.
