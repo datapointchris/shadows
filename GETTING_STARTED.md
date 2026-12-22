@@ -39,7 +39,7 @@ ls -la
 
 # Key files and packages:
 # main.go     - Entry point and cobra command tree
-# config/     - Configuration loading and types
+# config/     - Config and data paths, default settings and types
 # exclude/    - Reading and writing .git/info/exclude
 # docs/       - Documentation
 ```

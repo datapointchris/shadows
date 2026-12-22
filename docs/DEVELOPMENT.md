@@ -70,7 +70,7 @@ shadows/
 ├── main_test.go                 # Tests that run the CLI through Execute
 ├── config_command.go            # shadows config path
 ├── config/                      # Configuration management
-│   ├── config.go               # Load/save config
+│   ├── config.go               # Path resolution and defaults
 │   ├── config_test.go          # Tests for config.go
 │   └── types.go                # Data structures
 └── exclude/                     # .git/info/exclude management
@@ -420,9 +420,9 @@ func longOperation(ctx context.Context) error {
 ### 5. Comment Exported Functions
 
 ```go
-// LoadConfig reads the configuration file from the specified path
-// and returns a Config struct. If the file doesn't exist, it returns
-// a default configuration.
+// LoadConfig returns the default configuration when no file exists at
+// the specified path. It parses no TOML, so if the file does exist it
+// returns a nil Config and an error naming the file.
 func LoadConfig(path string) (*Config, error) {
     // ...
 }

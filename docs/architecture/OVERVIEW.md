@@ -145,14 +145,17 @@ the design for what comes next, and `ROADMAP.md` gives the phase each arrives in
 
 **Responsibility:** Manage settings and data types
 
-- Load/save global configuration
+- Resolve the config and data paths
 - Define data structures (Repository, ShadowFile)
-- Validate configuration
+- Check that a Repository or ShadowFile has its required fields
 - Provide default values
+
+Reading and saving `config.toml` are not implemented. `LoadConfig` returns the defaults when the
+file is absent and an error when it exists. `SaveConfig` always returns an error.
 
 **Key Files:**
 
-- `config.go` - Configuration loading/saving
+- `config.go` - Path resolution and default settings
 - `types.go` - Data structure definitions
 
 **Data Structures:** `config/types.go` defines both, with a comment on every field.
