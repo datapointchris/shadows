@@ -485,6 +485,4 @@ func TestAddFile(t *testing.T) {
 
 ## Next Steps
 
-- Read [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md) for detailed rationale
-- Read [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for code organization
 - Read [ROADMAP.md](ROADMAP.md) for development plan
