@@ -24,7 +24,7 @@ func TestDefaultPaths(t *testing.T) {
 		t.Setenv("XDG_DATA_HOME", dataHome)
 
 		assertPath(t, GetDefaultConfigPath, filepath.Join(configHome, "shadows", "config.toml"))
-		assertPath(t, GetDefaultDatabasePath, filepath.Join(dataHome, "shadows", "shadows.db"))
+		assertPath(t, defaultDatabasePath, filepath.Join(dataHome, "shadows", "shadows.db"))
 	})
 
 	t.Run("XDG variables unset", func(t *testing.T) {
@@ -32,8 +32,18 @@ func TestDefaultPaths(t *testing.T) {
 		t.Setenv("XDG_DATA_HOME", "")
 
 		assertPath(t, GetDefaultConfigPath, filepath.Join(home, ".config", "shadows", "config.toml"))
-		assertPath(t, GetDefaultDatabasePath, filepath.Join(home, ".local", "share", "shadows", "shadows.db"))
+		assertPath(t, defaultDatabasePath, filepath.Join(home, ".local", "share", "shadows", "shadows.db"))
 	})
+}
+
+// defaultDatabasePath reads the database path out of the default Config, in
+// the shape assertPath calls.
+func defaultDatabasePath() (string, error) {
+	cfg, err := DefaultConfig()
+	if err != nil {
+		return "", err
+	}
+	return cfg.DatabasePath, nil
 }
 
 // assertPath calls resolve and fails the test unless it returns want.

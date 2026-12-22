@@ -1,6 +1,9 @@
 package config
 
-import "time"
+import (
+	"path/filepath"
+	"time"
+)
 
 // Repository represents a work repository that has shadow file tracking enabled.
 //
@@ -186,28 +189,39 @@ const (
 	LocationWindows Location = "windows"
 )
 
-// DefaultConfig returns a Config with default values.
+// DefaultConfig returns a Config with every default value set.
 //
 // This is a common Go pattern: a function that returns a struct with
 // sensible defaults. Users can then modify the returned struct as needed.
 //
+// It returns an error as well, because the default paths sit under the XDG
+// data directory or the home directory, and neither may be set. This is the
+// one place that decides both paths, so other code reads cfg.ShadowsDir and
+// cfg.DatabasePath rather than working them out again.
+//
 // Example usage:
 //
-//	cfg := DefaultConfig()
+//	cfg, err := DefaultConfig()
+//	if err != nil {
+//	    return err
+//	}
 //	cfg.Verbose = true
-func DefaultConfig() *Config {
+func DefaultConfig() (*Config, error) {
+	shadowsDir, err := defaultShadowsDir()
+	if err != nil {
+		return nil, err
+	}
+
 	// In Go, we often return pointers to structs to avoid copying large objects.
 	// The & operator creates a pointer to the struct.
 	return &Config{
-		// We'll set these properly when we implement config loading
-		// For now, these are placeholders
-		ShadowsDir:        "", // Set by createDefaultConfig from GetDefaultShadowsDir
-		DatabasePath:      "", // Set by createDefaultConfig, as shadows.db inside ShadowsDir
+		ShadowsDir:        shadowsDir,
+		DatabasePath:      filepath.Join(shadowsDir, "shadows.db"),
 		DefaultRemoteBase: "",
 		AutoCommit:        true,  // Default to auto-committing
 		AutoSyncOnInit:    false, // Default to not auto-syncing
 		Verbose:           false, // Default to non-verbose
-	}
+	}, nil
 }
 
 // IsValid checks if a Repository has all required fields.

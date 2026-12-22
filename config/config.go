@@ -75,33 +75,19 @@ func GetDefaultConfigDir() (string, error) {
 	return xdgDir("XDG_CONFIG_HOME", ".config")
 }
 
-// GetDefaultShadowsDir returns the directory for Shadows data, the database
+// defaultShadowsDir returns the directory for Shadows data, the database
 // and the shadow repositories: $XDG_DATA_HOME/shadows, or
 // ~/.local/share/shadows when the variable is unset.
 //
 // Data and config live apart because they are different kinds of file. A
 // person edits the config, while Shadows alone writes the database and the
 // shadow repositories.
-func GetDefaultShadowsDir() (string, error) {
+//
+// The name starts with a lowercase letter, so only this package can call it.
+// Every other package reads Config.ShadowsDir, which holds the directory in
+// use whether or not it is the default.
+func defaultShadowsDir() (string, error) {
 	return xdgDir("XDG_DATA_HOME", ".local", "share")
-}
-
-// GetDefaultDatabasePath returns the default path to the SQLite database.
-func GetDefaultDatabasePath() (string, error) {
-	shadowsDir, err := GetDefaultShadowsDir()
-	if err != nil {
-		return "", err
-	}
-
-	return databasePathIn(shadowsDir), nil
-}
-
-// databasePathIn returns where the SQLite database lives inside a Shadows
-// data directory. It is the one place that names the database file, so a
-// caller already holding the data directory joins it here rather than
-// resolving the directory a second time.
-func databasePathIn(shadowsDir string) string {
-	return filepath.Join(shadowsDir, "shadows.db")
 }
 
 // GetDefaultConfigPath returns the default path to the config file.
@@ -115,16 +101,12 @@ func GetDefaultConfigPath() (string, error) {
 	return configPath, nil
 }
 
-// EnsureShadowsDir creates the shadows directory if it doesn't exist.
+// EnsureShadowsDir creates the config's ShadowsDir if it doesn't exist.
 //
-// This is called during initialization to make sure we have a place
-// to store our data.
-func EnsureShadowsDir() error {
-	shadowsDir, err := GetDefaultShadowsDir()
-	if err != nil {
-		return err
-	}
-
+// Initialization must call this to make sure we have a place to store our
+// data. It takes the Config rather than looking up the default directory, so
+// the directory it creates is the one the rest of the program uses.
+func EnsureShadowsDir(cfg *Config) error {
 	// os.MkdirAll creates a directory and all parent directories
 	// Similar to 'mkdir -p' in Unix
 	//
@@ -135,7 +117,7 @@ func EnsureShadowsDir() error {
 	//   - Others: read, execute (5 = 101 in binary)
 	//
 	// On Windows, this is ignored (Windows has different permissions)
-	err = os.MkdirAll(shadowsDir, 0o755)
+	err := os.MkdirAll(cfg.ShadowsDir, 0o755)
 	if err != nil {
 		return fmt.Errorf("failed to create shadows directory: %w", err)
 	}
@@ -168,7 +150,7 @@ func LoadConfig(path string) (*Config, error) {
 	if err != nil {
 		if os.IsNotExist(err) {
 			// Config doesn't exist, return default
-			return createDefaultConfig()
+			return DefaultConfig()
 		}
 		// Some other error (permission denied, etc.)
 		return nil, fmt.Errorf("failed to check config file: %w", err)
@@ -176,21 +158,6 @@ func LoadConfig(path string) (*Config, error) {
 
 	// %q quotes the path, so a path with spaces still reads as one value.
 	return nil, fmt.Errorf("config file %q exists, but reading config files is not implemented yet; remove it to run on the built-in defaults", path)
-}
-
-// createDefaultConfig creates a Config with all default values populated.
-func createDefaultConfig() (*Config, error) {
-	cfg := DefaultConfig()
-
-	// Populate default paths
-	shadowsDir, err := GetDefaultShadowsDir()
-	if err != nil {
-		return nil, err
-	}
-	cfg.ShadowsDir = shadowsDir
-	cfg.DatabasePath = databasePathIn(shadowsDir)
-
-	return cfg, nil
 }
 
 // SaveConfig saves the configuration to the specified path.
