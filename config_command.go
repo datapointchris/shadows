@@ -3,18 +3,22 @@ package main
 import (
 	"fmt"
 
+	"github.com/datapointchris/goclikit"
 	"github.com/datapointchris/shadows/config"
 	"github.com/spf13/cobra"
 )
 
 // configCmd groups the commands that answer questions about configuration.
 //
-// It has no RunE of its own, so 'shadows config' alone prints its help and
-// lists the subcommands below it.
-var configCmd = &cobra.Command{
+// goclikit.AsNamespace marks it as a command that only groups subcommands, and
+// gives it a RunE. So 'shadows config' alone prints its help and lists the
+// subcommands below it, and a word that names none of them, as in
+// 'shadows config pth', is a usage error. Cobra alone would answer that word
+// with the help screen and exit 0, which a script reads as success.
+var configCmd = goclikit.AsNamespace(&cobra.Command{
 	Use:   "config",
 	Short: "Show where the config file belongs",
-}
+})
 
 // configPathCmd prints the path where the config file belongs. It opens nothing,
 // and no command reads the file yet, so the help text says so.
