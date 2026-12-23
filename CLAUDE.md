@@ -7,8 +7,8 @@ Shadows is a CLI tool for managing personal development files that live in work 
 ## Build and test
 
 `Taskfile.yml` holds the commands: `task build`, `task test`, `task lint` and `task format`, with
-`task` alone listing the rest. Each is stock Go underneath, and nothing here takes a
-repo-specific flag.
+`task` alone listing the rest. `build` and `test` are stock Go. `format` needs gofumpt, and
+`lint` needs gofumpt and golangci-lint. Nothing here takes a repo-specific flag.
 
 ## Architecture Overview
 
