@@ -287,7 +287,7 @@ func PromoteFile(repoName, filePath string) error
 - Add entries to .git/info/exclude
 - Remove entries from .git/info/exclude
 - Check whether an entry is already there
-- Refuse a path that has no `.git` directory
+- Refuse a path that has no `.git`, and follow a `.git` file to the info/exclude that git reads for a linked worktree or submodule
 
 **Key Files:**
 
